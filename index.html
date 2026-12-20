@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>Семейный архив: Суманеевы, Бородины и Березины, Некозенко → Некоз</title>
+  <meta name="description" content="Интерактивный семейный генеалогический архив: карта маршрутов памяти, история трёх родовых веток, поколенческое древо, проверенные архивные ссылки и вопросы для родных.">
+
+  <!-- Превью для отправки в WhatsApp и мессенджерах -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Семейный архив: три ветки рода">
+  <meta property="og:description" content="Карта маршрутов памяти, история, древо рода и проверенные архивные источники по линиям Суманеевых, Бородиных — Березиных и Некозенко → Некоз.">
+  <meta property="og:locale" content="ru_RU">
+
+  <!-- Типографика: Lora + Inter с системным fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+  <!-- Leaflet 1.9.4 для интерактивной карты -->
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+
+  <!-- Стили сайта -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+  <!-- Компактная липкая навигация -->
+  <header class="site-nav" aria-label="Навигация по разделам">
+    <div class="container nav-inner">
+      <a class="nav-brand" href="#top" aria-label="В начало страницы">
+        <span class="nav-brand-dot" aria-hidden="true"></span>
+        <span>Семейный архив</span>
+      </a>
+      <nav class="nav-links" aria-label="Разделы сайта">
+        <a href="#map-section">Карта</a>
+        <a href="#branches-section">Три ветки</a>
+        <a href="#tree-section">Древо рода</a>
+        <a href="#links-section">Ссылки</a>
+        <a href="#questions-section">Вопросы родным</a>
+        <a href="#glossary-section">Словарь</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. Шапка-обложка (Hero) -->
+    <section id="top" class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <p class="hero-eyebrow">Семейный архивный альбом</p>
+          <h1 id="hero-title" class="hero-title">История трёх родовых веток</h1>
+          <p id="hero-subtitle" class="hero-subtitle">Загрузка данных семейного архива…</p>
+
+          <p class="hero-updated" id="hero-updated-wrap" hidden>
+            <span class="hero-updated-label">Обновлено:</span>
+            <span id="hero-updated"></span>
+          </p>
+
+          <div id="hero-stats" class="stats-grid" aria-label="Сводка по архиву"></div>
+
+          <div class="hero-actions">
+            <a href="#map-section" class="btn btn-primary">
+              <span aria-hidden="true">🗺️</span>
+              Открыть карту
+            </a>
+            <button type="button" id="print-btn" class="btn btn-secondary">
+              <span aria-hidden="true">🖨️</span>
+              Распечатать / PDF
+            </button>
+          </div>
+
+          <div class="legend-bar" id="status-legend" aria-label="Обозначение достоверности фактов"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Сообщение об ошибке, если data.js не загрузился -->
+    <section id="data-error" class="container section" hidden>
+      <div class="card error-card" role="alert">
+        <h2>Не удалось загрузить файл с данными</h2>
+        <p>Проверьте, что рядом с <code>index.html</code> в той же папке лежит файл <code>data.js</code>.</p>
+      </div>
+    </section>
+
+    <!-- 2. Интерактивная карта маршрутов памяти -->
+    <section id="map-section" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">География рода</p>
+          <h2 class="section-title">Интерактивная карта маршрутов памяти</h2>
+          <p class="section-desc">
+            Выберите ветку или нажмите на любую точку в списке — карта приблизит нужное место и покажет подробности.
+            Сплошная линия — подтверждённый маршрут, пунктирная — рабочая гипотеза.
+          </p>
+        </div>
+
+        <div class="map-toolbar">
+          <div id="map-filters" class="pill-group" role="group" aria-label="Фильтр точек на карте"></div>
+          <button type="button" id="map-fit-btn" class="btn btn-outline btn-sm">
+            Показать весь маршрут
+          </button>
+        </div>
+
+        <div class="map-layout card">
+          <aside class="map-sidebar" aria-label="Список точек маршрута">
+            <div class="map-sidebar-head">
+              <span id="map-count" class="map-count">0 точек</span>
+            </div>
+            <div id="map-points-list" class="map-points-list" role="list"></div>
+          </aside>
+
+          <div class="map-frame" id="map-frame">
+            <div id="leaflet-map" class="leaflet-map" aria-label="Интерактивная карта маршрутов семьи"></div>
+
+            <!-- Fallback на случай отсутствия интернета или недоступности Leaflet -->
+            <div id="map-fallback" class="map-fallback" hidden>
+              <div class="map-fallback-notice" role="status">
+                <strong>Карта загружается при наличии интернета</strong>
+                <span>Все точки и описания доступны в списке слева и на схеме ниже.</span>
+              </div>
+              <div id="map-svg-wrap" class="map-svg-wrap" aria-label="Схематическая карта точек"></div>
+              <div id="map-fallback-detail" class="map-fallback-detail"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. История и находки по трём веткам -->
+    <section id="branches-section" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Хроника и находки</p>
+          <h2 class="section-title">История по трём веткам</h2>
+          <p class="section-desc">
+            Переключайтесь между ветками семьи, чтобы прочитать хронологию, узнать о переселениях и посмотреть, какие загадки ещё ждут ответа.
+          </p>
+        </div>
+
+        <div id="branch-tabs" class="branch-tabs" role="tablist" aria-label="Выбор родовой ветки"></div>
+        <div id="branch-panels" class="branch-panels"></div>
+      </div>
+    </section>
+
+    <!-- 4. Поколенческое древо рода -->
+    <section id="tree-section" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Родословная</p>
+          <h2 class="section-title">Поколенческое древо рода</h2>
+          <p class="section-desc">
+            Нажмите на карточку любого родственника, чтобы открыть подробную справку о датах, местах жизни и документальных источниках.
+          </p>
+        </div>
+
+        <div id="tree-tabs" class="branch-tabs" role="tablist" aria-label="Выбор ветки древа"></div>
+        <div id="tree-panels" class="tree-panels"></div>
+      </div>
+    </section>
+
+    <!-- 5. Ссылки на архивы и первоисточники -->
+    <section id="links-section" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Первоисточники</p>
+          <h2 class="section-title">Ссылки на архивы и реестры</h2>
+          <p class="section-desc">
+            Официальные порталы, книги памяти, оцифрованные метрические книги и форумы краеведов. Все ссылки открываются в новой вкладке.
+          </p>
+        </div>
+
+        <div class="links-controls">
+          <div id="links-filters" class="pill-group" role="group" aria-label="Фильтр ссылок по веткам"></div>
+          <label class="search-box" for="links-search">
+            <span class="sr-only">Поиск по ссылкам</span>
+            <input type="search" id="links-search" placeholder="Поиск по названию или описанию…">
+          </label>
+        </div>
+
+        <p id="links-count" class="results-count" aria-live="polite"></p>
+        <div id="links-grid" class="links-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. Чем могут помочь родные -->
+    <section id="questions-section" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Семейная память</p>
+          <h2 class="section-title">Чем могут помочь родные</h2>
+          <p class="section-desc">
+            Даже небольшая деталь — старое фото, название деревни, имя брата или адрес на конверте — помогает сдвинуть поиск на целое поколение назад.
+          </p>
+        </div>
+
+        <div id="questions-grid" class="questions-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. Словарь сокращений -->
+    <section id="glossary-section" class="section section-alt">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <p class="section-eyebrow">Подсказки</p>
+            <h2 class="section-title">Словарь архивных сокращений</h2>
+            <p class="section-desc">
+              Короткие и понятные расшифровки терминов, которые встречаются в военных документах и архивных карточках.
+            </p>
+          </div>
+          <button type="button" id="glossary-toggle-all" class="btn btn-outline btn-sm">
+            Раскрыть все
+          </button>
+        </div>
+
+        <div id="glossary-grid" class="glossary-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Футер -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-text">
+        <p class="footer-title">С любовью и уважением к истории нашей семьи</p>
+        <p class="footer-note">
+          Материалы собираются по открытым архивам, книгам памяти и рассказам родных.
+          <span id="footer-updated"></span>
+        </p>
+      </div>
+      <a href="#top" class="btn btn-secondary btn-sm back-to-top">
+        ↑ Наверх
+      </a>
+    </div>
+  </footer>
+
+  <!-- Модальное окно карточки персоны -->
+  <div id="person-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-person-name" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-dialog" role="document">
+      <div class="modal-header" id="modal-header">
+        <div>
+          <div class="modal-badges" id="modal-badges"></div>
+          <h3 id="modal-person-name" class="modal-title"></h3>
+          <p id="modal-person-years" class="modal-years"></p>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Закрыть окно">×</button>
+      </div>
+      <div class="modal-body">
+        <dl class="modal-meta" id="modal-meta"></dl>
+        <div id="modal-details" class="modal-details"></div>
+        <div id="modal-links-wrap" class="modal-links-wrap" hidden>
+          <h4 class="modal-subtitle">Документы и ссылки</h4>
+          <ul id="modal-links" class="modal-links"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="./vendor/leaflet.js"></script>
+  <!-- Данные семейного архива -->
+  <script src="data.js"></script>
+  <!-- Логика интерфейса -->
+  <script src="app.js"></script>
+</body>
+</html>
