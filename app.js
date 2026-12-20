@@ -267,24 +267,6 @@
         map.attributionControl.setPrefix(false);
       }
 
-      const cartoVoyager = window.L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        {
-          subdomains: 'abcd',
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
-        }
-      );
-
-      const cartoLight = window.L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        {
-          subdomains: 'abcd',
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
-        }
-      );
-
       const esriTopo = window.L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
         {
@@ -293,21 +275,46 @@
         }
       );
 
+      const esriStreet = window.L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }
+      );
+
+      const esriImagery = window.L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }
+      );
+
+      const osmLayer = window.L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }
+      );
+
       const baseLayers = {
-        'CARTO Voyager': cartoVoyager,
-        'CARTO Светлая': cartoLight,
-        'Рельеф и реки (Esri)': esriTopo
+        'Рельеф и города (Esri)': esriTopo,
+        'Схема дорог (Esri)': esriStreet,
+        'Спутник (Esri)': esriImagery,
+        'OpenStreetMap': osmLayer
       };
 
-      cartoVoyager.addTo(map);
+      esriTopo.addTo(map);
       window.L.control.layers(baseLayers, null, {
         position: 'topright',
         collapsed: true
       }).addTo(map);
 
-      let autoFallbackStage = 0; // 0: CARTO Voyager, 1: Esri Topo, 2: offline SVG fallback
-      let voyagerErrorCount = 0;
-      let esriErrorCount = 0;
+      let autoFallbackStage = 0; // 0: Esri Topo, 1: Esri Street, 2: offline SVG fallback
+      let topoErrorCount = 0;
+      let streetErrorCount = 0;
       let userSwitchedLayer = false;
       let isAutoSwitching = false;
 
@@ -315,25 +322,25 @@
         if (!isAutoSwitching) userSwitchedLayer = true;
       });
 
-      cartoVoyager.on('tileerror', function () {
+      esriTopo.on('tileerror', function () {
         if (autoFallbackStage !== 0 || userSwitchedLayer || mapState.isFallback) return;
-        voyagerErrorCount += 1;
-        if (voyagerErrorCount >= 3) {
+        topoErrorCount += 1;
+        if (topoErrorCount >= 3) {
           autoFallbackStage = 1;
           isAutoSwitching = true;
           try {
-            if (map.hasLayer(cartoVoyager)) map.removeLayer(cartoVoyager);
-            if (!map.hasLayer(esriTopo)) esriTopo.addTo(map);
+            if (map.hasLayer(esriTopo)) map.removeLayer(esriTopo);
+            if (!map.hasLayer(esriStreet)) esriStreet.addTo(map);
           } finally {
             isAutoSwitching = false;
           }
         }
       });
 
-      esriTopo.on('tileerror', function () {
+      esriStreet.on('tileerror', function () {
         if (autoFallbackStage !== 1 || userSwitchedLayer || mapState.isFallback) return;
-        esriErrorCount += 1;
-        if (esriErrorCount >= 3) {
+        streetErrorCount += 1;
+        if (streetErrorCount >= 3) {
           autoFallbackStage = 2;
           activateMapFallback(container, fallbackEl, true);
         }
