@@ -275,73 +275,13 @@
         }
       );
 
-      const esriStreet = window.L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-        {
-          maxZoom: 19,
-          attribution: 'Tiles &copy; Esri'
-        }
-      );
-
-      const esriImagery = window.L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {
-          maxZoom: 19,
-          attribution: 'Tiles &copy; Esri'
-        }
-      );
-
-      const osmLayer = window.L.tileLayer(
-        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap'
-        }
-      );
-
-      const baseLayers = {
-        'Рельеф и города (Esri)': esriTopo,
-        'Схема дорог (Esri)': esriStreet,
-        'Спутник (Esri)': esriImagery,
-        'OpenStreetMap': osmLayer
-      };
-
       esriTopo.addTo(map);
-      window.L.control.layers(baseLayers, null, {
-        position: 'topright',
-        collapsed: true
-      }).addTo(map);
 
-      let autoFallbackStage = 0; // 0: Esri Topo, 1: Esri Street, 2: offline SVG fallback
-      let topoErrorCount = 0;
-      let streetErrorCount = 0;
-      let userSwitchedLayer = false;
-      let isAutoSwitching = false;
-
-      map.on('baselayerchange', function () {
-        if (!isAutoSwitching) userSwitchedLayer = true;
-      });
-
+      let tileErrorCount = 0;
       esriTopo.on('tileerror', function () {
-        if (autoFallbackStage !== 0 || userSwitchedLayer || mapState.isFallback) return;
-        topoErrorCount += 1;
-        if (topoErrorCount >= 3) {
-          autoFallbackStage = 1;
-          isAutoSwitching = true;
-          try {
-            if (map.hasLayer(esriTopo)) map.removeLayer(esriTopo);
-            if (!map.hasLayer(esriStreet)) esriStreet.addTo(map);
-          } finally {
-            isAutoSwitching = false;
-          }
-        }
-      });
-
-      esriStreet.on('tileerror', function () {
-        if (autoFallbackStage !== 1 || userSwitchedLayer || mapState.isFallback) return;
-        streetErrorCount += 1;
-        if (streetErrorCount >= 3) {
-          autoFallbackStage = 2;
+        if (mapState.isFallback) return;
+        tileErrorCount += 1;
+        if (tileErrorCount >= 3) {
           activateMapFallback(container, fallbackEl, true);
         }
       });

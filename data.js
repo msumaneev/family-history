@@ -7,7 +7,7 @@ window.FAMILY_ARCHIVE_DATA = {
       { value: "3", label: "родовые ветки" },
       { value: "48", label: "персон в исследовании" },
       { value: "1678 г.", label: "самая ранняя фиксация рода" },
-      { value: "18", label: "точек на карте памяти" }
+      { value: "11", label: "точек на карте памяти" }
     ]
   },
   statusLabels: {
@@ -384,7 +384,7 @@ window.FAMILY_ARCHIVE_DATA = {
     }
   ],
   mapPoints: [
-    // Суманеевы (7)
+    // Суманеевы (4)
     {
       id: "pt_vyatka",
       branch: "sumaneev",
@@ -439,43 +439,8 @@ window.FAMILY_ARCHIVE_DATA = {
         { label: "Карточка П.В. Суманеева", url: "https://pamyat-naroda.ru/heroes/person-hero103437314/" }
       ]
     },
-    {
-      id: "pt_petrozavodsk",
-      branch: "sumaneev",
-      title: "г. Петрозаводск, Карелия",
-      region: "Карело-Финская ССР / Республика Карелия",
-      coords: [61.79, 34.35],
-      period: "1950 – 1960 гг.",
-      status: "family",
-      summary: "Первый долгий гарнизон молодой семьи Александра и Зои Суманеевых. Здесь родилась мама Алла (1952 г.), Зоя преподавала в вечерней школе, а в 1954 году в гости приезжала прабабушка Анна.",
-      links: [
-        { label: "Карточка офицера А.П. Суманеева", url: "https://pamyat-naroda.ru/heroes/person-hero92245047/" }
-      ]
-    },
-    {
-      id: "pt_chardzhou",
-      branch: "sumaneev",
-      title: "Чарджоу (Туркменабат), Туркменистан",
-      region: "Туркменская ССР / Туркменистан",
-      coords: [39.07, 63.58],
-      period: "1960 – 1967 гг.",
-      status: "family",
-      summary: "Гарнизонная служба Александра Прокопьевича начальником разведки полка. Зоя Михайловна учила детей в школе-интернате посёлка Комсомольск и в школе Чарджоу; в гости приезжала бабушка Ирина Терентьевна.",
-      links: []
-    },
-    {
-      id: "pt_frunze",
-      branch: "sumaneev",
-      title: "Фрунзе (Бишкек), Киргизия",
-      region: "Киргизская ССР / Кыргызстан",
-      coords: [42.87, 74.59],
-      period: "с 1967 г.",
-      status: "family",
-      summary: "Александр Прокопьевич преподавал на военной кафедре КГУ (1967–1975), здесь же прошла свадьба тёти Татьяны, Алла училась в политехническом институте, а в 1977 году родился Михаил.",
-      links: []
-    },
 
-    // Бородины и Березины (6)
+    // Бородины и Березины (5)
     {
       id: "pt_voronezh",
       branch: "borodin",
@@ -542,19 +507,8 @@ window.FAMILY_ARCHIVE_DATA = {
         { label: "Донесение 94 гв. сд о гибели", url: "https://obd-memorial.ru/html/info.htm?id=4100914" }
       ]
     },
-    {
-      id: "pt_elektrostal",
-      branch: "borodin",
-      title: "г. Электросталь, Московская обл.",
-      region: "Московская область",
-      coords: [55.79, 38.44],
-      period: "после 1943 г. – 1979 г.",
-      status: "family",
-      summary: "Сюда из Сибири переехали младшая сестра бабушки Елена с мужем Константином Максимовым и мамой Ириной Терентьевной, а позже и средняя сестра Агреппина Пугачёва. Здесь хранятся старые документы тёти Елены.",
-      links: []
-    },
 
-    // Некозенко -> Некоз (5)
+    // Некозенко -> Некоз (2)
     {
       id: "pt_tokmak",
       branch: "nekoz",
@@ -581,41 +535,6 @@ window.FAMILY_ARCHIVE_DATA = {
       links: [
         { label: "с. Ананьево на Familio", url: "https://familio.org/settlements/bc6ddb18-581d-4f2c-a2a0-a27f332999a2" }
       ]
-    },
-    {
-      id: "pt_rybachye",
-      branch: "nekoz",
-      title: "г. Рыбачье (Балыкчи), Иссык-Куль",
-      region: "Иссык-Кульская область, Киргизия",
-      coords: [42.46, 76.19],
-      period: "2-я пол. 1970-х гг.",
-      status: "family",
-      summary: "Западный берег Иссык-Куля: место работы по распределению Аллы Александровны Суманеевой, где жила семья с Леонидом Анатольевичем Некозом и в 1979 году родился младший брат Максим.",
-      links: []
-    },
-    {
-      id: "pt_olekminsk",
-      branch: "nekoz",
-      title: "Олёкминский район, Якутия",
-      region: "Якутская АССР / Республика Саха (Якутия)",
-      coords: [60.37, 120.42],
-      period: "ок. 1955 г.",
-      status: "family",
-      summary: "Северный район, где работал дед Анатолий Николаевич Некоз и где в 1955 году родился наш отец Леонид Анатольевич. Точное село предстоит узнать из актовой записи о рождении.",
-      links: []
-    },
-    {
-      id: "pt_proletarsk",
-      branch: "nekoz",
-      title: "Пролетарский район, Ростовская обл.",
-      region: "Ростовская область",
-      coords: [46.70, 41.72],
-      period: "по 2024 г.",
-      status: "verified",
-      summary: "Край, с которым были связаны последние годы жизни отца Леонида Анатольевича Некоза (ушёл из жизни 8 июня 2024 г.). В открытых реестрах района встречается компактная группа однофамильцев Некоз.",
-      links: [
-        { label: "Реестр наследственных дел ФНП", url: "https://notariat.ru/ru-ru/help/probate-cases/" }
-      ]
     }
   ],
   mapRoutes: [
@@ -623,22 +542,15 @@ window.FAMILY_ARCHIVE_DATA = {
     { branch: "sumaneev", from: "pt_vyatka", to: "pt_irbey", style: "solid", label: "Переселение ~1906–1907 гг." },
     { branch: "sumaneev", from: "pt_irbey", to: "pt_smolensk", style: "solid", label: "Боевой путь П.В. Суманеева (1943)" },
     { branch: "sumaneev", from: "pt_smolensk", to: "pt_luga", style: "solid", label: "Волховский фронт (02.1944)" },
-    { branch: "sumaneev", from: "pt_irbey", to: "pt_petrozavodsk", style: "solid", label: "Служба А.П. Суманеева (1950–1960)" },
-    { branch: "sumaneev", from: "pt_petrozavodsk", to: "pt_chardzhou", style: "solid", label: "Перевод в Чарджоу (1960–1967)" },
-    { branch: "sumaneev", from: "pt_chardzhou", to: "pt_frunze", style: "solid", label: "Фрунзе, военная кафедра КГУ (1967–1975)" },
 
     // Бородины и Березины
     { branch: "borodin", from: "pt_voronezh", to: "pt_novokuskovo", style: "dashed", label: "Воронежские переселенцы 1852–1853 гг. (гипотеза для ветки)" },
     { branch: "borodin", from: "pt_novokuskovo", to: "pt_maklakovo", style: "dashed", label: "Возможный переезд в нач. 1930-х (кандидат № 1)" },
     { branch: "borodin", from: "pt_gutovo", to: "pt_maklakovo", style: "dashed", label: "Возможный переезд в нач. 1930-х (кандидат № 2)" },
     { branch: "borodin", from: "pt_maklakovo", to: "pt_melikhovo", style: "solid", label: "Фронт М.А. Бородина (1941–1943)" },
-    { branch: "borodin", from: "pt_maklakovo", to: "pt_elektrostal", style: "solid", label: "Переезд семьи после 1943 г." },
 
     // Некозенко -> Некоз
-    { branch: "nekoz", from: "pt_tokmak", to: "pt_ananyevo", style: "dashed", label: "Возможный союз семей Токмак — Ананьево" },
-    { branch: "nekoz", from: "pt_tokmak", to: "pt_olekminsk", style: "dashed", label: "Работа деда на севере (~1955)" },
-    { branch: "nekoz", from: "pt_olekminsk", to: "pt_rybachye", style: "dashed", label: "К Иссык-Кулю (1970-е)" },
-    { branch: "nekoz", from: "pt_rybachye", to: "pt_proletarsk", style: "solid", label: "Переезд Л.А. Некоза в Ростовскую обл." }
+    { branch: "nekoz", from: "pt_tokmak", to: "pt_ananyevo", style: "dashed", label: "Возможный союз семей Токмак — Ананьево" }
   ],
   tree: {
     sumaneev: {
@@ -1152,7 +1064,7 @@ window.FAMILY_ARCHIVE_DATA = {
     }
   },
   links: [
-    // Суманеевы (7)
+    // Суманеевы (4)
     {
       branch: "sumaneev",
       category: "Военные архивы",
