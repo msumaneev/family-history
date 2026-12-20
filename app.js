@@ -663,9 +663,12 @@
 
       const et = b.etymology;
       const etymologyHtml = et
-        ? '<article class="card panel-block etymology-card">' +
+        ? '<article class="card panel-block etymology-card" id="etymology-' + escapeHtml(b.id) + '">' +
             '<div class="etymology-head">' +
-              (et.badge ? '<span class="etymology-badge">' + escapeHtml(et.badge) + '</span>' : '') +
+              '<div class="etymology-header-row">' +
+                (et.badge ? '<span class="etymology-badge">' + escapeHtml(et.badge) + '</span>' : '<span></span>') +
+                '<button type="button" class="etymology-share-btn" data-share-hash="etymology-' + escapeHtml(b.id) + '">Скопировать ссылку</button>' +
+              '</div>' +
               '<h4 class="block-title">' + escapeHtml(et.title || 'Происхождение и этимология фамилии') + '</h4>' +
             '</div>' +
             (Array.isArray(et.lead) && et.lead.length
@@ -1240,6 +1243,128 @@
     return many;
   }
 
+  function selectBranchTab(branchId) {
+    if (!branchId || !branchMap.has(branchId)) return false;
+    state.activeBranchTab = branchId;
+    const tabsEl = document.getElementById('branch-tabs');
+    const panelsEl = document.getElementById('branch-panels');
+    if (tabsEl) {
+      tabsEl.querySelectorAll('[data-branch]').forEach(function (t) {
+        const isActive = t.getAttribute('data-branch') === branchId;
+        t.classList.toggle('is-active', isActive);
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+    if (panelsEl) {
+      panelsEl.querySelectorAll('[role="tabpanel"]').forEach(function (panel) {
+        panel.hidden = panel.id !== 'branch-panel-' + branchId;
+      });
+    }
+    return true;
+  }
+
+  function fallbackCopyText(text) {
+    return new Promise(function (resolve, reject) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) resolve();
+        else reject(new Error('execCommand copy failed'));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return fallbackCopyText(text);
+      });
+    }
+    return fallbackCopyText(text);
+  }
+
+  function bindShareButtons() {
+    const panelsEl = document.getElementById('branch-panels');
+    if (!panelsEl || panelsEl.dataset.shareBound) return;
+    panelsEl.dataset.shareBound = '1';
+
+    panelsEl.addEventListener('click', function (e) {
+      const btn = e.target.closest('.etymology-share-btn');
+      if (!btn) return;
+      const hash = btn.getAttribute('data-share-hash');
+      if (!hash) return;
+
+      const base = window.location.href.split('#')[0].split('?')[0];
+      const url = base + '#' + hash;
+
+      if (window.history && typeof window.history.replaceState === 'function') {
+        try {
+          window.history.replaceState(null, '', '#' + hash);
+        } catch (_) {
+          // ignore on restricted origins
+        }
+      }
+
+      const defaultLabel = btn.dataset.defaultLabel || btn.textContent;
+      btn.dataset.defaultLabel = defaultLabel;
+
+      copyTextToClipboard(url).then(function () {
+        btn.textContent = 'Ссылка скопирована ✓';
+        btn.classList.add('is-copied');
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+          btn.textContent = defaultLabel;
+          btn.classList.remove('is-copied');
+        }, 2000);
+      }).catch(function () {
+        btn.textContent = defaultLabel;
+        btn.classList.remove('is-copied');
+      });
+    });
+  }
+
+  function applyUrlAnchor() {
+    const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+    if (!rawHash) return;
+
+    if (rawHash.indexOf('etymology-') === 0) {
+      const branchId = rawHash.slice('etymology-'.length);
+      if (branchMap.has(branchId)) {
+        selectBranchTab(branchId);
+        setTimeout(function () {
+          const target = document.getElementById(rawHash);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 80);
+      }
+      return;
+    }
+
+    if (rawHash.indexOf('branch-') === 0) {
+      const branchId = rawHash.slice('branch-'.length);
+      if (branchMap.has(branchId)) {
+        selectBranchTab(branchId);
+        setTimeout(function () {
+          const target = document.getElementById('branches-section');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 80);
+      }
+    }
+  }
+
   /* ---------- Запуск ---------- */
 
   renderHero();
@@ -1247,6 +1372,7 @@
   renderMapFilters();
   renderMapContents(true);
   renderBranchesSection();
+  bindShareButtons();
   renderTreeSection();
   bindModalEvents();
   renderLinksFilters();
@@ -1254,4 +1380,6 @@
   renderQuestionsSection();
   renderGlossarySection();
   initActiveNavObserver();
+  applyUrlAnchor();
+  window.addEventListener('hashchange', applyUrlAnchor);
 })();
