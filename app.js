@@ -661,6 +661,68 @@
           '</article>'
         : '';
 
+      const et = b.etymology;
+      const etymologyHtml = et
+        ? '<article class="card panel-block etymology-card">' +
+            '<div class="etymology-head">' +
+              (et.badge ? '<span class="etymology-badge">' + escapeHtml(et.badge) + '</span>' : '') +
+              '<h4 class="block-title">' + escapeHtml(et.title || 'Происхождение и этимология фамилии') + '</h4>' +
+            '</div>' +
+            (Array.isArray(et.lead) && et.lead.length
+              ? '<div class="etymology-lead">' + et.lead.map(function (p) {
+                  return '<p>' + escapeHtml(p) + '</p>';
+                }).join('') + '</div>'
+              : '') +
+            (et.structure
+              ? '<div class="etymology-structure">' +
+                  '<div class="etymology-structure-main">' +
+                    (et.structure.heading ? '<h5 class="etymology-subheading">' + escapeHtml(et.structure.heading) + '</h5>' : '') +
+                    (Array.isArray(et.structure.paragraphs) ? et.structure.paragraphs.map(function (p) {
+                      return '<p>' + escapeHtml(p) + '</p>';
+                    }).join('') : '') +
+                  '</div>' +
+                  (et.structure.mythNote
+                    ? '<aside class="etymology-myth">' +
+                        '<div class="etymology-myth-label">Что стоит отбросить сразу</div>' +
+                        '<p>' + escapeHtml(et.structure.mythNote) + '</p>' +
+                      '</aside>'
+                    : '') +
+                '</div>'
+              : '') +
+            (Array.isArray(et.versions) && et.versions.length
+              ? '<div class="etymology-section">' +
+                  (et.versionsHeading ? '<h5 class="etymology-subheading">' + escapeHtml(et.versionsHeading) + '</h5>' : '') +
+                  '<div class="etymology-versions">' + et.versions.map(function (v) {
+                    return '<div class="etymology-version-card">' +
+                      '<div class="etymology-version-num">' + escapeHtml(v.num || '') + '</div>' +
+                      '<div class="etymology-version-title">' + escapeHtml(v.title || '') + '</div>' +
+                      (v.subtitle ? '<div class="etymology-version-subtitle">' + escapeHtml(v.subtitle) + '</div>' : '') +
+                      '<p class="etymology-version-text">' + escapeHtml(v.text || '') + '</p>' +
+                    '</div>';
+                  }).join('') + '</div>' +
+                '</div>'
+              : '') +
+            (et.ethnicity
+              ? '<div class="etymology-section etymology-ethnicity">' +
+                  (et.ethnicity.heading ? '<h5 class="etymology-subheading">' + escapeHtml(et.ethnicity.heading) + '</h5>' : '') +
+                  (et.ethnicity.intro ? '<p class="etymology-intro">' + escapeHtml(et.ethnicity.intro) + '</p>' : '') +
+                  (Array.isArray(et.ethnicity.records) && et.ethnicity.records.length
+                    ? '<div class="etymology-records">' + et.ethnicity.records.map(function (rec) {
+                        return '<div class="etymology-record-card">' +
+                          '<div class="etymology-record-year">' + escapeHtml(rec.year || '') + '</div>' +
+                          (rec.place ? '<div class="etymology-record-place">' + escapeHtml(rec.place) + '</div>' : '') +
+                          '<p class="etymology-record-text">' + escapeHtml(rec.text || '') + '</p>' +
+                        '</div>';
+                      }).join('') + '</div>'
+                    : '') +
+                  (et.ethnicity.conclusion
+                    ? '<div class="etymology-conclusion"><p>' + escapeHtml(et.ethnicity.conclusion) + '</p></div>'
+                    : '') +
+                '</div>'
+              : '') +
+          '</article>'
+        : '';
+
       const mysteriesHtml = Array.isArray(b.openMysteries) && b.openMysteries.length
         ? '<article class="card panel-block mysteries-card">' +
             '<h4 class="block-title">Открытые загадки</h4>' +
@@ -676,6 +738,29 @@
           '</article>'
         : '';
 
+      const bodyHtml = etymologyHtml
+        ? '<div class="branch-columns">' +
+            '<article class="card panel-block">' +
+              '<h4 class="block-title">Хронология и ключевые вехи</h4>' +
+              timelineHtml +
+            '</article>' +
+            '<div class="side-stack">' +
+              settlementHtml +
+            '</div>' +
+          '</div>' +
+          etymologyHtml +
+          mysteriesHtml
+        : '<div class="branch-columns">' +
+            '<article class="card panel-block">' +
+              '<h4 class="block-title">Хронология и ключевые вехи</h4>' +
+              timelineHtml +
+            '</article>' +
+            '<div class="side-stack">' +
+              settlementHtml +
+              mysteriesHtml +
+            '</div>' +
+          '</div>';
+
       return '<div class="branch-panel" role="tabpanel"' +
         ' id="branch-panel-' + escapeHtml(b.id) + '"' +
         ' aria-labelledby="branch-tab-' + escapeHtml(b.id) + '"' +
@@ -688,16 +773,7 @@
             (b.intro ? '<p class="branch-intro">' + escapeHtml(b.intro) + '</p>' : '') +
             highlightsHtml +
           '</article>' +
-          '<div class="branch-columns">' +
-            '<article class="card panel-block">' +
-              '<h4 class="block-title">Хронология и ключевые вехи</h4>' +
-              timelineHtml +
-            '</article>' +
-            '<div class="side-stack">' +
-              settlementHtml +
-              mysteriesHtml +
-            '</div>' +
-          '</div>' +
+          bodyHtml +
         '</div>' +
       '</div>';
     }).join('');

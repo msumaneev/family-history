@@ -1157,6 +1157,260 @@ code {
   line-height: 1.5;
 }
 
+/* Происхождение и этимология фамилии (музейно-журнальный блок) */
+.etymology-card {
+  position: relative;
+  overflow: hidden;
+  padding: 32px 34px;
+  border-top: 4px solid var(--branch-color, var(--branch-fallback));
+  background:
+    radial-gradient(circle at 98% 4%, rgba(46, 107, 80, 0.055), transparent 34%),
+    var(--surface);
+}
+
+.etymology-head {
+  margin-bottom: 18px;
+}
+
+.etymology-head .block-title {
+  font-size: clamp(1.38rem, 2.2vw, 1.65rem);
+  margin-bottom: 0;
+}
+
+.etymology-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--branch-color, var(--text-muted));
+}
+
+.etymology-lead {
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  background: #F6F1E8;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.etymology-lead p {
+  margin: 0;
+  font-size: 0.99rem;
+  line-height: 1.68;
+  color: var(--text);
+  max-width: 92ch;
+}
+
+.etymology-subheading {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 12px;
+}
+
+.etymology-structure {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 26px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.etymology-structure-main p {
+  font-size: 0.95rem;
+  line-height: 1.66;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.etymology-structure-main p:last-child {
+  margin-bottom: 0;
+}
+
+.etymology-myth {
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  background: #FBF4EA;
+  border: 1px solid #E8D5BC;
+  border-left: 4px solid #C28238;
+}
+
+.etymology-myth-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #845218;
+  margin-bottom: 6px;
+}
+
+.etymology-myth p {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.58;
+  color: #5A462F;
+}
+
+.etymology-section {
+  margin-bottom: 26px;
+}
+
+.etymology-section:last-child {
+  margin-bottom: 0;
+}
+
+.etymology-versions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.etymology-version-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 22px;
+  border-radius: var(--radius-md);
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.etymology-version-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.etymology-version-num {
+  font-family: var(--font-serif);
+  font-size: 2.05rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--branch-color, var(--branch-fallback));
+  opacity: 0.88;
+  margin-bottom: 10px;
+}
+
+.etymology-version-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.etymology-version-subtitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--branch-color, var(--text-muted));
+  margin-bottom: 10px;
+}
+
+.etymology-version-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--text-muted);
+}
+
+.etymology-ethnicity {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.etymology-intro {
+  font-size: 0.95rem;
+  line-height: 1.66;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  max-width: 96ch;
+}
+
+.etymology-records {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.etymology-record-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--branch-color, var(--branch-fallback));
+}
+
+.etymology-record-year {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--branch-color, var(--text));
+  margin-bottom: 3px;
+}
+
+.etymology-record-place {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+
+.etymology-record-text {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.58;
+  color: var(--text-muted);
+}
+
+.etymology-conclusion {
+  padding: 18px 22px;
+  border-radius: var(--radius-sm);
+  background: #F1F6F3;
+  border: 1px solid #D3E2D9;
+  border-left: 4px solid var(--branch-color, var(--accent-forest));
+}
+
+.etymology-conclusion p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.66;
+  color: var(--text);
+}
+
+/* Полноширинный блок «Открытые загадки» под этимологией */
+.branch-panel-inner > .mysteries-card .mystery-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.branch-panel-inner > .mysteries-card .mystery-item {
+  padding: 0 18px 0 0;
+  border-bottom: none;
+  border-right: 1px dashed var(--border-strong);
+}
+
+.branch-panel-inner > .mysteries-card .mystery-item:last-child {
+  padding-right: 0;
+  border-right: none;
+}
+
 /* Открытые загадки */
 .mysteries-card {
   background: #FFFCF7;
@@ -1795,8 +2049,23 @@ code {
     min-height: 400px;
   }
 
-  .branch-columns {
+  .branch-columns,
+  .etymology-structure,
+  .etymology-versions,
+  .etymology-records,
+  .branch-panel-inner > .mysteries-card .mystery-list {
     grid-template-columns: 1fr;
+  }
+
+  .branch-panel-inner > .mysteries-card .mystery-item {
+    padding: 0 0 14px 0;
+    border-right: none;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+
+  .branch-panel-inner > .mysteries-card .mystery-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
   }
 
   .hero-card {
@@ -1878,8 +2147,19 @@ code {
   }
 
   .branch-hero,
-  .panel-block {
+  .panel-block,
+  .etymology-card {
     padding: 20px 18px;
+  }
+
+  .etymology-lead,
+  .etymology-conclusion {
+    padding: 15px 16px;
+  }
+
+  .etymology-version-card,
+  .etymology-record-card {
+    padding: 16px;
   }
 
   .generation-row {
@@ -1981,8 +2261,23 @@ code {
     margin-top: 18px;
   }
 
-  .branch-columns {
+  .branch-columns,
+  .etymology-structure,
+  .etymology-versions,
+  .etymology-records,
+  .branch-panel-inner > .mysteries-card .mystery-list {
     grid-template-columns: 1fr;
+  }
+
+  .branch-panel-inner > .mysteries-card .mystery-item {
+    padding: 0 0 14px 0;
+    border-right: none;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+
+  .branch-panel-inner > .mysteries-card .mystery-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
   }
 
   .map-layout {
@@ -2011,7 +2306,12 @@ code {
   .person-card,
   .link-card,
   .question-card,
-  .place-item {
+  .place-item,
+  .etymology-card,
+  .etymology-version-card,
+  .etymology-record-card,
+  .etymology-myth,
+  .etymology-conclusion {
     break-inside: avoid;
     page-break-inside: avoid;
   }
