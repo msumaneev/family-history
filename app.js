@@ -5,12 +5,7 @@
 (function () {
   'use strict';
 
-  const DEFAULT_BRANCH_COLORS = {
-    sumaneev: '#2E6B50',
-    borodin: '#B85D3B',
-    nekoz: '#2C5B8C',
-    common: '#6B6257'
-  };
+  const FALLBACK_BRANCH_COLOR = '#6B6257';
 
   const DEFAULT_STATUS_LABELS = {
     verified: 'Подтверждено архивом',
@@ -38,6 +33,15 @@
   branches.forEach(function (b) {
     if (b && b.id) branchMap.set(b.id, b);
   });
+
+  const defaultBranchId = branches.length && branches[0] && branches[0].id ? branches[0].id : '';
+  const state = {
+    activeMapBranch: defaultBranchId,
+    activeBranchTab: defaultBranchId,
+    activeTreeBranch: defaultBranchId,
+    activeLinksBranch: defaultBranchId,
+    activeQuestionsBranch: defaultBranchId
+  };
 
   const pointMap = new Map();
   mapPoints.forEach(function (p) {
@@ -83,11 +87,10 @@
     if (branch && typeof branch.color === 'string' && /^#[0-9A-Fa-f]{3,8}$/.test(branch.color.trim())) {
       return branch.color.trim();
     }
-    return DEFAULT_BRANCH_COLORS[branchId] || DEFAULT_BRANCH_COLORS.common;
+    return FALLBACK_BRANCH_COLOR;
   }
 
   function getBranchShortName(branchId) {
-    if (branchId === 'common') return 'Общие архивы';
     const branch = branchMap.get(branchId);
     if (branch) return branch.shortName || branch.name || branchId;
     return 'Семейный архив';
@@ -102,7 +105,7 @@
   function renderBranchChip(branchId) {
     const color = getBranchColor(branchId);
     const label = getBranchShortName(branchId);
-    return '<span class="branch-chip" style="--chip-color:' + escapeHtml(color) + '">' + escapeHtml(label) + '</span>';
+    return '<span class="branch-chip" style="--branch-color:' + escapeHtml(color) + '">' + escapeHtml(label) + '</span>';
   }
 
   function renderExternalLinks(links, listClass) {
@@ -197,9 +200,9 @@
 
   /* ---------- 2. Интерактивная карта + offline fallback ---------- */
 
+  const initialMapPoints = mapPoints.filter(function (p) { return p && p.branch === state.activeMapBranch; });
   const mapState = {
-    filter: 'all',
-    activePointId: mapPoints.length ? mapPoints[0].id : null,
+    activePointId: initialMapPoints.length ? initialMapPoints[0].id : null,
     leafletMap: null,
     markersLayer: null,
     routesLayer: null,
@@ -208,13 +211,11 @@
   };
 
   function getFilteredPoints() {
-    if (mapState.filter === 'all') return mapPoints.slice();
-    return mapPoints.filter(function (p) { return p && p.branch === mapState.filter; });
+    return mapPoints.filter(function (p) { return p && p.branch === state.activeMapBranch; });
   }
 
   function getFilteredRoutes() {
-    if (mapState.filter === 'all') return mapRoutes.slice();
-    return mapRoutes.filter(function (r) { return r && r.branch === mapState.filter; });
+    return mapRoutes.filter(function (r) { return r && r.branch === state.activeMapBranch; });
   }
 
   function buildPopupHtml(point) {
@@ -227,7 +228,7 @@
     return (
       '<div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-          '<span class="branch-chip" style="--chip-color:' + escapeHtml(color) + '">' + escapeHtml(getBranchShortName(point.branch)) + '</span>' +
+          '<span class="branch-chip" style="--branch-color:' + escapeHtml(color) + '">' + escapeHtml(getBranchShortName(point.branch)) + '</span>' +
           renderStatusBadge(point.status) +
         '</div>' +
         '<div class="popup-title">' + escapeHtml(point.title) + '</div>' +
@@ -304,34 +305,25 @@
     const filtersEl = document.getElementById('map-filters');
     if (!filtersEl) return;
 
-    const options = [{ id: 'all', label: 'Все ветки', color: '#23201B' }];
-    branches.forEach(function (b) {
-      options.push({
-        id: b.id,
-        label: b.shortName || b.name,
-        color: getBranchColor(b.id)
-      });
-    });
-
-    filtersEl.innerHTML = options.map(function (opt) {
-      const isActive = mapState.filter === opt.id;
+    filtersEl.innerHTML = branches.map(function (b) {
+      const color = getBranchColor(b.id);
+      const isActive = state.activeMapBranch === b.id;
       return '<button type="button" class="pill' + (isActive ? ' is-active' : '') + '"' +
-        ' data-map-filter="' + escapeHtml(opt.id) + '"' +
-        ' style="--pill-color:' + escapeHtml(opt.color) + '"' +
+        ' data-branch="' + escapeHtml(b.id) + '"' +
+        ' style="--branch-color:' + escapeHtml(color) + '"' +
         ' aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
-        '<span class="pill-dot" style="background:' + escapeHtml(opt.color) + '"></span>' +
-        escapeHtml(opt.label) +
+        '<span class="pill-dot" style="background:' + escapeHtml(color) + '"></span>' +
+        escapeHtml(b.shortName || b.name) +
         '</button>';
     }).join('');
 
-    filtersEl.querySelectorAll('[data-map-filter]').forEach(function (btn) {
+    filtersEl.querySelectorAll('[data-branch]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const nextFilter = btn.getAttribute('data-map-filter') || 'all';
-        mapState.filter = nextFilter;
+        const nextBranch = btn.getAttribute('data-branch');
+        if (!nextBranch || !branchMap.has(nextBranch)) return;
+        state.activeMapBranch = nextBranch;
         const visible = getFilteredPoints();
-        if (visible.length && !visible.some(function (p) { return p.id === mapState.activePointId; })) {
-          mapState.activePointId = visible[0].id;
-        }
+        mapState.activePointId = visible.length ? visible[0].id : null;
         renderMapFilters();
         renderMapContents(true);
       });
@@ -351,7 +343,7 @@
     const pts = getFilteredPoints().filter(function (p) { return isValidCoords(p.coords); });
     if (!pts.length) return;
     if (pts.length === 1) {
-      mapState.leafletMap.flyTo(pts[0].coords, 9, { duration: 0.8 });
+      mapState.leafletMap.setView(pts[0].coords, 6);
       return;
     }
     const bounds = window.L.latLngBounds(pts.map(function (p) { return p.coords; }));
@@ -417,7 +409,7 @@
 
       return '<button type="button" role="listitem" class="map-point-item' + (isActive ? ' is-active' : '') + '"' +
         ' data-point-id="' + escapeHtml(pt.id) + '"' +
-        ' style="--pt-color:' + escapeHtml(color) + '">' +
+        ' style="--branch-color:' + escapeHtml(color) + '">' +
         '<div class="map-point-title">' + escapeHtml(pt.title) + '</div>' +
         '<div class="map-point-meta">' +
           renderStatusBadge(pt.status) +
@@ -570,7 +562,7 @@
       const isActive = pt.id === mapState.activePointId;
       const icon = window.L.divIcon({
         className: 'archive-pin-wrapper',
-        html: '<div class="archive-pin' + (isActive ? ' is-active' : '') + '" style="--pin-color:' + escapeHtml(color) + '"></div>',
+        html: '<div class="archive-pin' + (isActive ? ' is-active' : '') + '" style="--branch-color:' + escapeHtml(color) + '"></div>',
         iconSize: [18, 18],
         iconAnchor: [9, 9],
         popupAnchor: [0, -10]
@@ -591,30 +583,41 @@
     }
   }
 
-  /* ---------- 3. История и находки по трём веткам ---------- */
+  /* ---------- 3. История и находки по семи фамильным веткам ---------- */
 
-  function renderBranchesSection() {
+  function renderBranchTabs() {
     const tabsEl = document.getElementById('branch-tabs');
     const panelsEl = document.getElementById('branch-panels');
-    if (!tabsEl || !panelsEl || !branches.length) return;
+    if (!tabsEl || !branches.length) return;
 
-    tabsEl.innerHTML = branches.map(function (b, idx) {
+    tabsEl.innerHTML = branches.map(function (b) {
       const color = getBranchColor(b.id);
-      const active = idx === 0;
+      const active = state.activeBranchTab === b.id;
       return '<button type="button" role="tab" class="branch-tab' + (active ? ' is-active' : '') + '"' +
         ' id="branch-tab-' + escapeHtml(b.id) + '"' +
         ' aria-selected="' + (active ? 'true' : 'false') + '"' +
         ' aria-controls="branch-panel-' + escapeHtml(b.id) + '"' +
-        ' data-branch-tab="' + escapeHtml(b.id) + '"' +
-        ' style="--tab-color:' + escapeHtml(color) + '">' +
+        ' data-branch="' + escapeHtml(b.id) + '"' +
+        ' style="--branch-color:' + escapeHtml(color) + '">' +
         '<span class="branch-tab-dot" aria-hidden="true"></span>' +
         escapeHtml(b.shortName || b.name) +
         '</button>';
     }).join('');
 
-    panelsEl.innerHTML = branches.map(function (b, idx) {
+    if (panelsEl) {
+      bindTabGroup(tabsEl, panelsEl, 'branch-panel-', function (branchId) {
+        state.activeBranchTab = branchId;
+      });
+    }
+  }
+
+  function renderBranchesSection() {
+    const panelsEl = document.getElementById('branch-panels');
+    if (!panelsEl || !branches.length) return;
+
+    panelsEl.innerHTML = branches.map(function (b) {
       const color = getBranchColor(b.id);
-      const active = idx === 0;
+      const active = state.activeBranchTab === b.id;
 
       const highlightsHtml = Array.isArray(b.highlights) && b.highlights.length
         ? '<div class="highlights-grid">' + b.highlights.map(function (item) {
@@ -699,14 +702,16 @@
       '</div>';
     }).join('');
 
-    bindTabGroup(tabsEl, panelsEl, 'data-branch-tab', 'branch-panel-');
+    renderBranchTabs();
   }
 
-  function bindTabGroup(tabsEl, panelsEl, attrName, panelPrefix) {
-    const tabs = tabsEl.querySelectorAll('[' + attrName + ']');
+  function bindTabGroup(tabsEl, panelsEl, panelPrefix, onSelect) {
+    const tabs = tabsEl.querySelectorAll('[data-branch]');
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
-        const targetId = tab.getAttribute(attrName);
+        const targetId = tab.getAttribute('data-branch');
+        if (!targetId) return;
+        if (typeof onSelect === 'function') onSelect(targetId);
         tabs.forEach(function (t) {
           const isActive = t === tab;
           t.classList.toggle('is-active', isActive);
@@ -724,28 +729,39 @@
   const peopleById = new Map();
   let lastFocusedEl = null;
 
-  function renderTreeSection() {
+  function renderTreeTabs() {
     const tabsEl = document.getElementById('tree-tabs');
     const panelsEl = document.getElementById('tree-panels');
-    if (!tabsEl || !panelsEl || !branches.length) return;
+    if (!tabsEl || !branches.length) return;
 
-    tabsEl.innerHTML = branches.map(function (b, idx) {
+    tabsEl.innerHTML = branches.map(function (b) {
       const color = getBranchColor(b.id);
-      const active = idx === 0;
+      const active = state.activeTreeBranch === b.id;
       return '<button type="button" role="tab" class="branch-tab' + (active ? ' is-active' : '') + '"' +
         ' id="tree-tab-' + escapeHtml(b.id) + '"' +
         ' aria-selected="' + (active ? 'true' : 'false') + '"' +
         ' aria-controls="tree-panel-' + escapeHtml(b.id) + '"' +
-        ' data-tree-tab="' + escapeHtml(b.id) + '"' +
-        ' style="--tab-color:' + escapeHtml(color) + '">' +
+        ' data-branch="' + escapeHtml(b.id) + '"' +
+        ' style="--branch-color:' + escapeHtml(color) + '">' +
         '<span class="branch-tab-dot" aria-hidden="true"></span>' +
         escapeHtml(b.shortName || b.name) +
         '</button>';
     }).join('');
 
-    panelsEl.innerHTML = branches.map(function (b, idx) {
+    if (panelsEl) {
+      bindTabGroup(tabsEl, panelsEl, 'tree-panel-', function (branchId) {
+        state.activeTreeBranch = branchId;
+      });
+    }
+  }
+
+  function renderTreeSection() {
+    const panelsEl = document.getElementById('tree-panels');
+    if (!panelsEl || !branches.length) return;
+
+    panelsEl.innerHTML = branches.map(function (b) {
       const color = getBranchColor(b.id);
-      const active = idx === 0;
+      const active = state.activeTreeBranch === b.id;
       const bTree = treeData[b.id] || {};
       const gens = Array.isArray(bTree.generations) ? bTree.generations : [];
 
@@ -786,7 +802,7 @@
       '</div>';
     }).join('');
 
-    bindTabGroup(tabsEl, panelsEl, 'data-tree-tab', 'tree-panel-');
+    renderTreeTabs();
 
     panelsEl.querySelectorAll('[data-person-key]').forEach(function (card) {
       card.addEventListener('click', function () {
@@ -814,7 +830,7 @@
     const linksWrap = document.getElementById('modal-links-wrap');
     const linksList = document.getElementById('modal-links');
 
-    if (header) header.style.setProperty('--modal-color', color);
+    if (header) header.style.setProperty('--branch-color', color);
     if (badgesEl) {
       badgesEl.innerHTML = renderBranchChip(branchId) + renderStatusBadge(person.status);
     }
@@ -890,7 +906,6 @@
   /* ---------- 5. Ссылки на архивы ---------- */
 
   const linksState = {
-    branch: 'all',
     query: ''
   };
 
@@ -898,30 +913,23 @@
     const filtersEl = document.getElementById('links-filters');
     if (!filtersEl) return;
 
-    const options = [{ id: 'all', label: 'Все', color: '#23201B' }];
-    branches.forEach(function (b) {
-      options.push({
-        id: b.id,
-        label: b.shortName || b.name,
-        color: getBranchColor(b.id)
-      });
-    });
-    options.push({ id: 'common', label: 'Общие', color: DEFAULT_BRANCH_COLORS.common });
-
-    filtersEl.innerHTML = options.map(function (opt) {
-      const isActive = linksState.branch === opt.id;
+    filtersEl.innerHTML = branches.map(function (b) {
+      const color = getBranchColor(b.id);
+      const isActive = state.activeLinksBranch === b.id;
       return '<button type="button" class="pill' + (isActive ? ' is-active' : '') + '"' +
-        ' data-links-filter="' + escapeHtml(opt.id) + '"' +
-        ' style="--pill-color:' + escapeHtml(opt.color) + '"' +
+        ' data-branch="' + escapeHtml(b.id) + '"' +
+        ' style="--branch-color:' + escapeHtml(color) + '"' +
         ' aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
-        '<span class="pill-dot" style="background:' + escapeHtml(opt.color) + '"></span>' +
-        escapeHtml(opt.label) +
+        '<span class="pill-dot" style="background:' + escapeHtml(color) + '"></span>' +
+        escapeHtml(b.shortName || b.name) +
         '</button>';
     }).join('');
 
-    filtersEl.querySelectorAll('[data-links-filter]').forEach(function (btn) {
+    filtersEl.querySelectorAll('[data-branch]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        linksState.branch = btn.getAttribute('data-links-filter') || 'all';
+        const nextBranch = btn.getAttribute('data-branch');
+        if (!nextBranch || !branchMap.has(nextBranch)) return;
+        state.activeLinksBranch = nextBranch;
         renderLinksFilters();
         renderLinksGrid();
       });
@@ -944,7 +952,7 @@
 
     const filtered = archiveLinks.filter(function (item) {
       if (!item) return false;
-      if (linksState.branch !== 'all' && item.branch !== linksState.branch) return false;
+      if (item.branch !== state.activeLinksBranch) return false;
       if (linksState.query) {
         const hay = [
           item.title,
@@ -965,17 +973,15 @@
     if (!filtered.length) {
       gridEl.innerHTML =
         '<div class="card empty-state">' +
-          '<p>По вашему запросу ничего не найдено.</p>' +
-          '<button type="button" class="btn btn-outline btn-sm" id="links-reset-btn">Сбросить фильтр</button>' +
+          '<p>' + (linksState.query ? 'По вашему запросу в этой ветке ничего не найдено.' : 'Для выбранной ветки ссылки пока дополняются.') + '</p>' +
+          (linksState.query ? '<button type="button" class="btn btn-outline btn-sm" id="links-reset-btn">Сбросить поиск</button>' : '') +
         '</div>';
       const resetBtn = document.getElementById('links-reset-btn');
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
-          linksState.branch = 'all';
           linksState.query = '';
           const searchEl = document.getElementById('links-search');
           if (searchEl) searchEl.value = '';
-          renderLinksFilters();
           renderLinksGrid();
         });
       }
@@ -992,7 +998,7 @@
         ? '<a class="link-action" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">Открыть источник <span aria-hidden="true">↗</span></a>'
         : '';
 
-      return '<article class="card link-card" style="--card-color:' + escapeHtml(color) + '">' +
+      return '<article class="card link-card" style="--branch-color:' + escapeHtml(color) + '">' +
         '<div class="link-card-head">' +
           renderBranchChip(item.branch) +
           (item.category ? '<span class="link-category">' + escapeHtml(item.category) + '</span>' : '') +
@@ -1006,19 +1012,67 @@
 
   /* ---------- 6. Вопросы для родных ---------- */
 
-  function renderQuestionsSection() {
+  function renderQuestionsTabs() {
+    const tabsEl = document.getElementById('questions-tabs');
     const gridEl = document.getElementById('questions-grid');
-    if (!gridEl) return;
+    if (!tabsEl || !branches.length) return;
 
-    gridEl.innerHTML = familyQuestions.map(function (q) {
-      if (!q) return '';
-      const color = getBranchColor(q.branch);
-      return '<article class="card question-card" style="--card-color:' + escapeHtml(color) + '">' +
-        renderBranchChip(q.branch) +
-        '<h3 class="question-title">' + escapeHtml(q.title) + '</h3>' +
-        '<p class="question-text">' + escapeHtml(q.text) + '</p>' +
-      '</article>';
+    tabsEl.innerHTML = branches.map(function (b) {
+      const color = getBranchColor(b.id);
+      const active = state.activeQuestionsBranch === b.id;
+      return '<button type="button" role="tab" class="pill' + (active ? ' is-active' : '') + '"' +
+        ' id="questions-tab-' + escapeHtml(b.id) + '"' +
+        ' aria-selected="' + (active ? 'true' : 'false') + '"' +
+        ' aria-controls="questions-panel-' + escapeHtml(b.id) + '"' +
+        ' data-branch="' + escapeHtml(b.id) + '"' +
+        ' style="--branch-color:' + escapeHtml(color) + '">' +
+        '<span class="pill-dot" style="background:' + escapeHtml(color) + '"></span>' +
+        escapeHtml(b.shortName || b.name) +
+        '</button>';
     }).join('');
+
+    if (gridEl) {
+      bindTabGroup(tabsEl, gridEl, 'questions-panel-', function (branchId) {
+        state.activeQuestionsBranch = branchId;
+      });
+    }
+  }
+
+  function renderQuestions() {
+    const gridEl = document.getElementById('questions-grid');
+    if (!gridEl || !branches.length) return;
+
+    gridEl.innerHTML = branches.map(function (b) {
+      const color = getBranchColor(b.id);
+      const active = state.activeQuestionsBranch === b.id;
+      const branchQuestions = familyQuestions.filter(function (q) {
+        return q && q.branch === b.id;
+      });
+
+      const cardsHtml = branchQuestions.length
+        ? branchQuestions.map(function (q) {
+            return '<article class="card question-card" style="--branch-color:' + escapeHtml(color) + '">' +
+              renderBranchChip(q.branch) +
+              '<h3 class="question-title">' + escapeHtml(q.title) + '</h3>' +
+              '<p class="question-text">' + escapeHtml(q.text) + '</p>' +
+            '</article>';
+          }).join('')
+        : '<div class="card empty-state"><p>Вопросы для этой ветки пока дополняются.</p></div>';
+
+      return '<div class="questions-panel" role="tabpanel"' +
+        ' id="questions-panel-' + escapeHtml(b.id) + '"' +
+        ' aria-labelledby="questions-tab-' + escapeHtml(b.id) + '"' +
+        ' style="--branch-color:' + escapeHtml(color) + '"' +
+        (active ? '' : ' hidden') + '>' +
+        '<h3 class="questions-branch-heading">' + escapeHtml(b.name) + '</h3>' +
+        '<div class="questions-panel-inner">' + cardsHtml + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderQuestionsSection() {
+    renderQuestionsTabs();
+    renderQuestions();
   }
 
   /* ---------- 7. Словарь сокращений ---------- */

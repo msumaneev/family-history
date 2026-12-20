@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#FAF7F2">
-  <title>Семейный архив: Суманеевы, Бородины и Березины, Некозенко → Некоз</title>
-  <meta name="description" content="Интерактивный семейный генеалогический архив: карта маршрутов памяти, история трёх родовых веток, поколенческое древо, проверенные архивные ссылки и вопросы для родных.">
+  <title>Семейный архив: Суманеевы, Бородины и Березины, Некозенко → Некоз, Кузнецовы, Волоховы и Новгородские, Коробовы, Шаваровские и Голуб</title>
+  <meta name="description" content="Интерактивный семейный генеалогический архив: карта маршрутов памяти, история семи фамильных веток, поколенческое древо, проверенные архивные ссылки и вопросы для родных.">
 
   <!-- Превью для отправки в WhatsApp и мессенджерах -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Семейный архив: три ветки рода">
-  <meta property="og:description" content="Карта маршрутов памяти, история, древо рода и проверенные архивные источники по линиям Суманеевых, Бородиных — Березиных и Некозенко → Некоз.">
+  <meta property="og:title" content="Семейный архив: семь фамильных веток">
+  <meta property="og:description" content="Карта маршрутов памяти, история, древо рода и проверенные архивные источники по семи веткам: Суманеевы, Бородины и Березины, Некозенко → Некоз, Кузнецовы, Волоховы и Новгородские, Коробовы, Шаваровские и Голуб.">
   <meta property="og:locale" content="ru_RU">
 
   <!-- Типографика: Lora + Inter с системным fallback -->
@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
 
   <!-- Стили сайта -->
-  <link rel="stylesheet" href="styles.css?v=20261220-4">
+  <link rel="stylesheet" href="styles.css?v=20261220-5">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к содержанию</a>
@@ -37,7 +37,7 @@
       </a>
       <nav class="nav-links" aria-label="Разделы сайта">
         <a href="#map-section">Карта</a>
-        <a href="#branches-section">Три ветки</a>
+        <a href="#branches-section">Ветки рода</a>
         <a href="#tree-section">Древо рода</a>
         <a href="#links-section">Ссылки</a>
         <a href="#questions-section">Вопросы родным</a>
@@ -52,7 +52,7 @@
       <div class="container">
         <div class="hero-card">
           <p class="hero-eyebrow">Семейный архивный альбом</p>
-          <h1 id="hero-title" class="hero-title">История трёх родовых веток</h1>
+          <h1 id="hero-title" class="hero-title">История семи фамильных веток</h1>
           <p id="hero-subtitle" class="hero-subtitle">Загрузка данных семейного архива…</p>
 
           <p class="hero-updated" id="hero-updated-wrap" hidden>
@@ -93,8 +93,8 @@
           <p class="section-eyebrow">География рода</p>
           <h2 class="section-title">Интерактивная карта маршрутов памяти</h2>
           <p class="section-desc">
-            На карте показана историческая география предков до поколения дедов — родовые очаги, переселения прадедов и боевые пути.
-            Дальнейшие переезды дедов и родителей описаны в разделе «Три ветки» и в «Древе рода».
+            Выберите фамилию — карта покажет её исторические места и маршруты предков до поколения дедов.
+            Дальнейшие переезды дедов и родителей описаны в разделе «Ветки рода» и в «Древе рода».
             Сплошная линия — подтверждённый маршрут, пунктирная — рабочая гипотеза.
           </p>
         </div>
@@ -131,14 +131,14 @@
       </div>
     </section>
 
-    <!-- 3. История и находки по трём веткам -->
+    <!-- 3. История и находки по семи фамильным веткам -->
     <section id="branches-section" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <p class="section-eyebrow">Хроника и находки</p>
-          <h2 class="section-title">История по трём веткам</h2>
+          <h2 class="section-title">Семь фамильных веток</h2>
           <p class="section-desc">
-            Переключайтесь между ветками семьи, чтобы прочитать хронологию, узнать о переселениях и посмотреть, какие загадки ещё ждут ответа.
+            Выберите фамилию, чтобы прочитать хронологию, узнать о переселениях и посмотреть, какие загадки ещё ждут ответа.
           </p>
         </div>
 
@@ -198,6 +198,7 @@
           </p>
         </div>
 
+        <div id="questions-tabs" class="filter-row" role="tablist" aria-label="Выбор ветки для вопросов"></div>
         <div id="questions-grid" class="questions-grid"></div>
       </div>
     </section>
@@ -265,8 +266,8 @@
   <!-- Leaflet JS -->
   <script src="./vendor/leaflet.js"></script>
   <!-- Данные семейного архива -->
-  <script src="data.js?v=20261220-4"></script>
+  <script src="data.js?v=20261220-5"></script>
   <!-- Логика интерфейса -->
-  <script src="app.js?v=20261220-4"></script>
+  <script src="app.js?v=20261220-5"></script>
 </body>
 </html>

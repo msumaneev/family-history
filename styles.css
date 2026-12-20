@@ -13,15 +13,19 @@
   --text: #23201B;
   --text-muted: #645D53;
 
-  /* Цвета родовых веток */
-  --sumaneev: #2E6B50;
-  --sumaneev-soft: #E9F3EE;
-  --borodin: #B85D3B;
-  --borodin-soft: #F9EDE8;
-  --nekoz: #2C5B8C;
-  --nekoz-soft: #EBF1F8;
-  --common: #6B6257;
-  --common-soft: #F1ECE4;
+  /* Палитра акцентов и нейтральный fallback для --branch-color */
+  --accent-forest: #2E6B50;
+  --accent-terracotta: #B85D3B;
+  --accent-slate: #2C5B8C;
+  --accent-plum: #6D4C7D;
+  --accent-ochre: #9A6B2F;
+  --accent-teal: #2B6E75;
+  --accent-burgundy: #8C3B4A;
+  --branch-fallback: #6B6257;
+  /* Обратная совместимость для старых CSS-ссылок */
+  --sumaneev: var(--accent-forest);
+  --borodin: var(--accent-terracotta);
+  --nekoz: var(--accent-slate);
 
   /* Статусы достоверности */
   --verified-bg: #E7F3EC;
@@ -363,43 +367,51 @@ code {
   font-size: 0.88rem;
 }
 
-.pill-group {
+.pill-group,
+.filter-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.filter-row {
+  margin-bottom: 20px;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 8px 16px;
+  min-height: 40px;
+  padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .pill:hover {
   background: var(--surface-warm);
+  border-color: var(--branch-color, var(--border-strong));
 }
 
 .pill-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
+  background: var(--branch-color, var(--branch-fallback));
   flex-shrink: 0;
 }
 
 .pill.is-active {
-  background: var(--pill-color, var(--text));
-  border-color: var(--pill-color, var(--text));
+  background: var(--branch-color, var(--text));
+  border-color: var(--branch-color, var(--text));
   color: #FFFFFF;
   box-shadow: 0 3px 10px rgba(35, 32, 27, 0.14);
 }
@@ -475,7 +487,7 @@ code {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--chip-color, var(--common));
+  background: var(--branch-color, var(--branch-fallback));
 }
 
 /* ==========================================================
@@ -506,7 +518,16 @@ code {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--sumaneev) 0%, var(--sumaneev) 33.3%, var(--borodin) 33.3%, var(--borodin) 66.6%, var(--nekoz) 66.6%, var(--nekoz) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--accent-forest) 0%,
+    var(--accent-terracotta) 20%,
+    var(--accent-slate) 40%,
+    var(--accent-ochre) 58%,
+    var(--accent-teal) 74%,
+    var(--accent-plum) 88%,
+    var(--accent-burgundy) 100%
+  );
 }
 
 .hero-title {
@@ -657,7 +678,7 @@ code {
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--pt-color, var(--common));
+  border-left: 4px solid var(--branch-color, var(--branch-fallback));
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
@@ -671,7 +692,8 @@ code {
 
 .map-point-item.is-active {
   background: var(--surface-warm);
-  border-color: var(--pt-color, var(--text));
+  border-color: var(--branch-color, var(--text));
+  border-left-color: var(--branch-color, var(--text));
   box-shadow: var(--shadow-sm);
 }
 
@@ -725,7 +747,7 @@ code {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--pin-color, var(--text));
+  background: var(--branch-color, var(--text));
   border: 3px solid #FFFFFF;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -870,44 +892,46 @@ code {
 .branch-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 24px;
 }
 
 .branch-tab {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 15px;
+  border-radius: 999px;
   border: 1.5px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 0.96rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .branch-tab:hover {
   background: var(--surface-warm);
+  border-color: var(--branch-color, var(--border-strong));
 }
 
 .branch-tab-dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: var(--tab-color, var(--text));
+  background: var(--branch-color, var(--text));
   flex-shrink: 0;
 }
 
 .branch-tab.is-active {
-  background: var(--tab-color, var(--text));
-  border-color: var(--tab-color, var(--text));
+  background: var(--branch-color, var(--text));
+  border-color: var(--branch-color, var(--text));
   color: #FFFFFF;
-  box-shadow: 0 6px 18px rgba(35, 32, 27, 0.14);
+  box-shadow: 0 5px 15px rgba(35, 32, 27, 0.14);
 }
 
 .branch-tab.is-active .branch-tab-dot {
@@ -915,7 +939,8 @@ code {
 }
 
 .branch-panel[hidden],
-.tree-panel[hidden] {
+.tree-panel[hidden],
+.questions-panel[hidden] {
   display: none;
 }
 
@@ -927,7 +952,7 @@ code {
 
 .branch-hero {
   padding: 28px 30px;
-  border-top: 4px solid var(--branch-color, var(--common));
+  border-top: 4px solid var(--branch-color, var(--branch-fallback));
 }
 
 .branch-route-badge {
@@ -980,7 +1005,7 @@ code {
   height: 8px;
   margin-top: 8px;
   border-radius: 50%;
-  background: var(--branch-color, var(--common));
+  background: var(--branch-color, var(--branch-fallback));
 }
 
 .branch-columns {
@@ -1007,7 +1032,7 @@ code {
   width: 5px;
   height: 22px;
   border-radius: 4px;
-  background: var(--branch-color, var(--common));
+  background: var(--branch-color, var(--branch-fallback));
   flex-shrink: 0;
 }
 
@@ -1045,7 +1070,7 @@ code {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--branch-color, var(--common));
+  background: var(--branch-color, var(--branch-fallback));
   border: 3px solid var(--surface);
   box-shadow: 0 0 0 1px var(--border-strong);
 }
@@ -1189,7 +1214,7 @@ code {
   border-radius: var(--radius-sm);
   background: var(--surface-tint);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--branch-color, var(--common));
+  border-left: 4px solid var(--branch-color, var(--branch-fallback));
   font-size: 0.94rem;
   color: var(--text-muted);
   margin-bottom: 24px;
@@ -1242,7 +1267,7 @@ code {
   padding: 15px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  border-top: 3px solid var(--branch-color, var(--common));
+  border-top: 3px solid var(--branch-color, var(--branch-fallback));
   background: var(--surface-tint);
   color: var(--text);
   cursor: pointer;
@@ -1355,7 +1380,7 @@ code {
   display: flex;
   flex-direction: column;
   padding: 20px;
-  border-left: 4px solid var(--card-color, var(--common));
+  border-left: 4px solid var(--branch-color, var(--branch-fallback));
   transition: transform 0.16s ease, box-shadow 0.2s ease;
 }
 
@@ -1410,7 +1435,7 @@ code {
   gap: 6px;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--card-color, var(--nekoz));
+  color: var(--branch-color, var(--nekoz));
   text-decoration: none;
 }
 
@@ -1429,14 +1454,27 @@ code {
    6. Вопросы для родных
    ========================================================== */
 .questions-grid {
+  display: block;
+}
+
+.questions-panel-inner {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
 }
 
+.questions-branch-heading {
+  display: none;
+  font-size: 1.32rem;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--branch-color, var(--branch-fallback));
+}
+
 .question-card {
   padding: 22px 24px;
-  border-top: 4px solid var(--card-color, var(--common));
+  border-top: 4px solid var(--branch-color, var(--branch-fallback));
+  border-left: 3px solid var(--branch-color, var(--branch-fallback));
 }
 
 .question-card .branch-chip {
@@ -1609,7 +1647,7 @@ code {
   justify-content: space-between;
   gap: 16px;
   padding: 22px 24px 18px;
-  border-top: 5px solid var(--modal-color, var(--common));
+  border-top: 5px solid var(--branch-color, var(--branch-fallback));
   border-bottom: 1px solid var(--border);
   background: var(--surface-tint);
 }
@@ -1629,7 +1667,7 @@ code {
 .modal-years {
   font-size: 0.94rem;
   font-weight: 600;
-  color: var(--modal-color, var(--text-muted));
+  color: var(--branch-color, var(--text-muted));
   margin: 0;
 }
 
@@ -1824,13 +1862,19 @@ code {
     min-height: 330px;
   }
 
+  .pill-group,
+  .filter-row,
   .branch-tabs {
-    flex-direction: column;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
+  .pill,
   .branch-tab {
-    width: 100%;
-    justify-content: flex-start;
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 0.84rem;
   }
 
   .branch-hero,
@@ -1885,6 +1929,7 @@ code {
   .hero-actions,
   .map-toolbar,
   .branch-tabs,
+  .filter-row,
   .links-controls,
   #glossary-toggle-all,
   .back-to-top,
@@ -1917,18 +1962,21 @@ code {
     padding: 20px;
   }
 
-  /* В PDF печатаются все три ветки и все три древа */
+  /* В PDF печатаются все 7 веток, все древа и все вопросы */
   .branch-panel[hidden],
-  .tree-panel[hidden] {
+  .tree-panel[hidden],
+  .questions-panel[hidden] {
     display: block !important;
     margin-top: 24px;
   }
 
-  .branch-panel {
+  .branch-panel,
+  .questions-panel {
     margin-bottom: 24px;
   }
 
-  .tree-branch-heading {
+  .tree-branch-heading,
+  .questions-branch-heading {
     display: block;
     margin-top: 18px;
   }
