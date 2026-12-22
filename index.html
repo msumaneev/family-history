@@ -6,12 +6,12 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#FAF7F2">
   <title>Семейный архив: Суманеевы, Бородины и Березины, Некозенко → Некоз, Кузнецовы, Волоховы и Новгородские, Коробовы, Шаваровские и Голуб</title>
-  <meta name="description" content="Интерактивный семейный генеалогический архив: карта маршрутов памяти, история семи фамильных веток, поколенческое древо, проверенные архивные ссылки и вопросы для родных.">
+  <meta name="description" content="Интерактивный семейный генеалогический архив: карта мест проживания предков, история семи фамильных веток, поколенческое древо, проверенные архивные ссылки и вопросы для родных.">
 
   <!-- Превью для отправки в WhatsApp и мессенджерах -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Семейный архив: семь фамильных веток">
-  <meta property="og:description" content="Карта маршрутов памяти, история, древо рода и проверенные архивные источники по семи веткам: Суманеевы, Бородины и Березины, Некозенко → Некоз, Кузнецовы, Волоховы и Новгородские, Коробовы, Шаваровские и Голуб.">
+  <meta property="og:description" content="Карта мест проживания предков, история, древо рода и проверенные архивные источники по семи веткам: Суманеевы, Бородины и Березины, Некозенко → Некоз, Кузнецовы, Волоховы и Новгородские, Коробовы, Шаваровские и Голуб.">
   <meta property="og:locale" content="ru_RU">
 
   <!-- Типографика: Lora + Inter с системным fallback -->
@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
 
   <!-- Стили сайта -->
-  <link rel="stylesheet" href="styles.css?v=20261220-11">
+  <link rel="stylesheet" href="styles.css?v=20261222-21">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к содержанию</a>
@@ -36,13 +36,19 @@
         <span>Семейный архив</span>
       </a>
       <nav class="nav-links" aria-label="Разделы сайта">
-        <a href="#map-section">Карта</a>
-        <a href="#branches-section">Ветки рода</a>
         <a href="#tree-section">Древо рода</a>
+        <a href="#branches-section">История рода</a>
+        <a href="#map-section">Карта</a>
         <a href="#links-section">Ссылки</a>
         <a href="#questions-section">Вопросы родным</a>
         <a href="#glossary-section">Словарь</a>
       </nav>
+    </div>
+    <div class="global-branch-bar">
+      <div class="container global-branch-bar-inner">
+        <span class="global-branch-label">Род:</span>
+        <div id="global-branch-tabs" class="global-branch-tabs" role="tablist" aria-label="Выбор рода для всего сайта"></div>
+      </div>
     </div>
   </header>
 
@@ -63,9 +69,9 @@
           <div id="hero-stats" class="stats-grid" aria-label="Сводка по архиву"></div>
 
           <div class="hero-actions">
-            <a href="#map-section" class="btn btn-primary">
-              <span aria-hidden="true">🗺️</span>
-              Открыть карту
+            <a href="#tree-section" class="btn btn-primary">
+              <span aria-hidden="true">🌳</span>
+              Открыть древо рода
             </a>
             <button type="button" id="print-btn" class="btn btn-secondary">
               <span aria-hidden="true">🖨️</span>
@@ -86,28 +92,57 @@
       </div>
     </section>
 
-    <!-- 2. Интерактивная карта маршрутов памяти -->
+    <!-- 2. Поколенческое древо рода -->
+    <section id="tree-section" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Родословная</p>
+          <h2 class="section-title">Поколенческое древо рода</h2>
+          <p class="section-desc">
+            Нажмите на карточку любого родственника, чтобы открыть подробную справку о датах, местах жизни и документальных источниках. Переключение рода доступно в верхней панели.
+          </p>
+        </div>
+
+        <div id="tree-panels" class="tree-panels"></div>
+      </div>
+    </section>
+
+    <!-- 3. История и находки по семи фамильным веткам -->
+    <section id="branches-section" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Хроника и находки</p>
+          <h2 class="section-title">Семь фамильных веток</h2>
+          <p class="section-desc">
+            Хронология, сведения о переселениях, этимология фамилии и открытые загадки по выбранному в верхней панели роду.
+          </p>
+        </div>
+
+        <div id="branch-panels" class="branch-panels"></div>
+      </div>
+    </section>
+
+    <!-- 4. Интерактивная карта мест проживания -->
     <section id="map-section" class="section">
       <div class="container">
         <div class="section-head">
           <p class="section-eyebrow">География рода</p>
-          <h2 class="section-title">Интерактивная карта маршрутов памяти</h2>
+          <h2 class="section-title">Интерактивная карта мест проживания</h2>
           <p class="section-desc">
-            Выберите фамилию — карта покажет её исторические места и маршруты предков до поколения дедов.
-            Дальнейшие переезды дедов и родителей описаны в разделе «Ветки рода» и в «Древе рода».
-            Сплошная линия — подтверждённый маршрут, пунктирная — рабочая гипотеза.
+            Флажки на карте отмечают исторические места проживания предков до поколения дедов для выбранного в верхней панели рода.
+            Дальнейшие переезды дедов и родителей описаны в разделе «История рода» и в «Древе рода».
           </p>
         </div>
 
         <div class="map-toolbar">
-          <div id="map-filters" class="pill-group" role="group" aria-label="Фильтр точек на карте"></div>
+          <span id="map-active-branch" class="active-branch-pill"></span>
           <button type="button" id="map-fit-btn" class="btn btn-outline btn-sm">
-            Показать весь маршрут
+            Показать все места
           </button>
         </div>
 
         <div class="map-layout card">
-          <aside class="map-sidebar" aria-label="Список точек маршрута">
+          <aside class="map-sidebar" aria-label="Список мест проживания">
             <div class="map-sidebar-head">
               <span id="map-count" class="map-count">0 точек</span>
             </div>
@@ -115,7 +150,7 @@
           </aside>
 
           <div class="map-frame" id="map-frame">
-            <div id="leaflet-map" class="leaflet-map" aria-label="Интерактивная карта маршрутов семьи"></div>
+            <div id="leaflet-map" class="leaflet-map" aria-label="Интерактивная карта мест проживания семьи"></div>
 
             <!-- Fallback на случай отсутствия интернета или недоступности Leaflet -->
             <div id="map-fallback" class="map-fallback" hidden>
@@ -131,38 +166,6 @@
       </div>
     </section>
 
-    <!-- 3. История и находки по семи фамильным веткам -->
-    <section id="branches-section" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-eyebrow">Хроника и находки</p>
-          <h2 class="section-title">Семь фамильных веток</h2>
-          <p class="section-desc">
-            Выберите фамилию, чтобы прочитать хронологию, узнать о переселениях и посмотреть, какие загадки ещё ждут ответа.
-          </p>
-        </div>
-
-        <div id="branch-tabs" class="branch-tabs" role="tablist" aria-label="Выбор родовой ветки"></div>
-        <div id="branch-panels" class="branch-panels"></div>
-      </div>
-    </section>
-
-    <!-- 4. Поколенческое древо рода -->
-    <section id="tree-section" class="section">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-eyebrow">Родословная</p>
-          <h2 class="section-title">Поколенческое древо рода</h2>
-          <p class="section-desc">
-            Нажмите на карточку любого родственника, чтобы открыть подробную справку о датах, местах жизни и документальных источниках.
-          </p>
-        </div>
-
-        <div id="tree-tabs" class="branch-tabs" role="tablist" aria-label="Выбор ветки древа"></div>
-        <div id="tree-panels" class="tree-panels"></div>
-      </div>
-    </section>
-
     <!-- 5. Ссылки на архивы и первоисточники -->
     <section id="links-section" class="section section-alt">
       <div class="container">
@@ -175,7 +178,7 @@
         </div>
 
         <div class="links-controls">
-          <div id="links-filters" class="pill-group" role="group" aria-label="Фильтр ссылок по веткам"></div>
+          <span id="links-active-branch" class="active-branch-pill"></span>
           <label class="search-box" for="links-search">
             <span class="sr-only">Поиск по ссылкам</span>
             <input type="search" id="links-search" placeholder="Поиск по названию или описанию…">
@@ -198,7 +201,6 @@
           </p>
         </div>
 
-        <div id="questions-tabs" class="filter-row" role="tablist" aria-label="Выбор ветки для вопросов"></div>
         <div id="questions-grid" class="questions-grid"></div>
       </div>
     </section>
@@ -245,7 +247,8 @@
     <div class="modal-backdrop" data-modal-close></div>
     <div class="modal-dialog" role="document">
       <div class="modal-header" id="modal-header">
-        <div>
+        <div id="modal-avatar" class="modal-avatar"></div>
+        <div class="modal-header-main">
           <div class="modal-badges" id="modal-badges"></div>
           <h3 id="modal-person-name" class="modal-title"></h3>
           <p id="modal-person-years" class="modal-years"></p>
@@ -255,6 +258,18 @@
       <div class="modal-body">
         <dl class="modal-meta" id="modal-meta"></dl>
         <div id="modal-details" class="modal-details"></div>
+        <div id="modal-places-wrap" class="modal-places-wrap" hidden>
+          <h4 class="modal-subtitle">О месте жительства и родовом кластере</h4>
+          <div id="modal-places" class="modal-places"></div>
+        </div>
+        <div id="modal-relatives-wrap" class="modal-relatives-wrap" hidden>
+          <h4 class="modal-subtitle">Родственные связи</h4>
+          <div id="modal-relatives" class="modal-relatives"></div>
+        </div>
+        <div id="modal-gallery-wrap" class="modal-gallery-wrap" hidden>
+          <h4 class="modal-subtitle">Фотографии и сканы документов</h4>
+          <div id="modal-gallery" class="modal-gallery"></div>
+        </div>
         <div id="modal-links-wrap" class="modal-links-wrap" hidden>
           <h4 class="modal-subtitle">Документы и ссылки</h4>
           <ul id="modal-links" class="modal-links"></ul>
@@ -263,11 +278,51 @@
     </div>
   </div>
 
+  <!-- Полноэкранный лайтбокс для фотографий и сканов документов -->
+  <div id="lightbox-modal" class="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-shell">
+      <div class="lightbox-topbar">
+        <span id="lightbox-counter" class="lightbox-counter" aria-live="polite"></span>
+        <div class="lightbox-actions">
+          <div class="lightbox-zoom-group" role="group" aria-label="Масштаб изображения">
+            <button type="button" id="lightbox-zoom-out" class="lightbox-btn lightbox-zoom-step" aria-label="Уменьшить масштаб">−</button>
+            <span id="lightbox-zoom-value" class="lightbox-zoom-value" aria-live="polite">100%</span>
+            <button type="button" id="lightbox-zoom-in" class="lightbox-btn lightbox-zoom-step" aria-label="Увеличить масштаб">+</button>
+            <button type="button" id="lightbox-zoom-200" class="lightbox-btn lightbox-zoom-preset">200%</button>
+            <button type="button" id="lightbox-zoom-300" class="lightbox-btn lightbox-zoom-preset">300%</button>
+            <button type="button" id="lightbox-zoom-fit" class="lightbox-btn lightbox-zoom-preset is-active">По экрану</button>
+          </div>
+          <button type="button" id="lightbox-transcript-btn" class="lightbox-btn" aria-pressed="false" hidden>Текст документа</button>
+          <a id="lightbox-open-raw" class="lightbox-btn" target="_blank" rel="noopener">↗ Оригинал</a>
+          <button type="button" class="lightbox-btn lightbox-close-btn" data-lightbox-close aria-label="Закрыть просмотр">×</button>
+        </div>
+      </div>
+      <div class="lightbox-main">
+        <div class="lightbox-stage-wrap">
+          <button type="button" id="lightbox-prev-btn" class="lightbox-nav lightbox-prev" aria-label="Предыдущее изображение">←</button>
+          <div id="lightbox-stage" class="lightbox-stage">
+            <img id="lightbox-img" class="lightbox-img" alt="" draggable="false">
+          </div>
+          <button type="button" id="lightbox-next-btn" class="lightbox-nav lightbox-next" aria-label="Следующее изображение">→</button>
+        </div>
+        <aside id="lightbox-transcript-panel" class="lightbox-transcript-panel" hidden>
+          <div class="lightbox-transcript-head">
+            <h4 id="lightbox-transcript-title" class="lightbox-transcript-title"></h4>
+            <p id="lightbox-transcript-ref" class="lightbox-transcript-ref"></p>
+          </div>
+          <div id="lightbox-transcript-text" class="lightbox-transcript-text"></div>
+        </aside>
+      </div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
   <!-- Leaflet JS -->
   <script src="./vendor/leaflet.js"></script>
   <!-- Данные семейного архива -->
-  <script src="data.js?v=20261220-11"></script>
+  <script src="data.js?v=20261222-21"></script>
   <!-- Логика интерфейса -->
-  <script src="app.js?v=20261220-11"></script>
+  <script src="app.js?v=20261222-21"></script>
 </body>
 </html>
