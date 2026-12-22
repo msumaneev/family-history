@@ -6,7 +6,7 @@
   'use strict';
 
   const FALLBACK_BRANCH_COLOR = '#6B6257';
-  const MEDIA_VERSION = '20261222-21';
+  const MEDIA_VERSION = '20261222-22';
 
   const DEFAULT_STATUS_LABELS = {
     verified: 'Подтверждено архивом',
@@ -1759,7 +1759,7 @@
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', 'global-branch-tab-' + b.id);
       panel.setAttribute('data-branch-id', b.id);
-      panel.dataset.viewMode = 'graph';
+      panel.dataset.viewMode = 'list';
       panel.dataset.scale = '1';
       panel.style.setProperty('--branch-color', color);
       if (!active) panel.hidden = true;
@@ -1787,16 +1787,16 @@
 
       const graphModeBtn = document.createElement('button');
       graphModeBtn.type = 'button';
-      graphModeBtn.className = 'tree-switch-btn is-active';
+      graphModeBtn.className = 'tree-switch-btn';
       graphModeBtn.setAttribute('data-view', 'graph');
-      graphModeBtn.setAttribute('aria-pressed', 'true');
+      graphModeBtn.setAttribute('aria-pressed', 'false');
       graphModeBtn.textContent = 'Графическое дерево';
 
       const listModeBtn = document.createElement('button');
       listModeBtn.type = 'button';
-      listModeBtn.className = 'tree-switch-btn';
+      listModeBtn.className = 'tree-switch-btn is-active';
       listModeBtn.setAttribute('data-view', 'list');
-      listModeBtn.setAttribute('aria-pressed', 'false');
+      listModeBtn.setAttribute('aria-pressed', 'true');
       listModeBtn.textContent = 'По поколениям';
 
       viewSwitch.appendChild(graphModeBtn);
@@ -1807,6 +1807,7 @@
       zoomControls.className = 'tree-zoom-controls';
       zoomControls.setAttribute('role', 'group');
       zoomControls.setAttribute('aria-label', 'Масштаб дерева');
+      zoomControls.hidden = true;
 
       const zoomOutBtn = document.createElement('button');
       zoomOutBtn.type = 'button';
@@ -1838,6 +1839,7 @@
       const legend = document.createElement('div');
       legend.className = 'tree-legend';
       legend.setAttribute('aria-label', 'Обозначение связей');
+      legend.hidden = true;
       [
         { sym: '══', text: 'брак' },
         { sym: '──', text: 'родство' },
@@ -1859,6 +1861,7 @@
       // Режим 1: Графическое дерево
       const viewport = document.createElement('div');
       viewport.className = 'tree-graph-viewport';
+      viewport.hidden = true;
 
       const scaler = document.createElement('div');
       scaler.className = 'tree-graph-scaler';
@@ -1991,10 +1994,10 @@
       viewport.appendChild(scaler);
       panel.appendChild(viewport);
 
-      // Режим 2: По поколениям (используется также при печати)
+      // Режим 2: По поколениям (по умолчанию, используется также при печати)
       const listStack = document.createElement('div');
       listStack.className = 'generations-stack';
-      listStack.hidden = true;
+      listStack.hidden = false;
 
       gens.forEach(function (gen, gIdx) {
         if (gIdx > 0) {
