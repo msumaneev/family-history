@@ -6,7 +6,7 @@
   'use strict';
 
   const FALLBACK_BRANCH_COLOR = '#6B6257';
-  const MEDIA_VERSION = '20261222-22';
+  const MEDIA_VERSION = '20261222-23';
 
   const DEFAULT_STATUS_LABELS = {
     verified: 'Подтверждено архивом',
